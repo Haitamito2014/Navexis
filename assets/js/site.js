@@ -30,6 +30,7 @@
   // contact form
   var f=d.getElementById('cform'); if(!f) return;
   var m=d.getElementById('fmsg');
+  if(/[?&]envoye=1(&|$)/.test(location.search)){m.textContent=f.dataset.ok; m.className='fmsg ok'; m.focus(); history.replaceState(null,'',location.pathname)}
   function check(fl){var c=fl.querySelector('input,select,textarea'); var ok=c.checkValidity(); fl.classList.toggle('bad',!ok); return ok}
   f.querySelectorAll('.fld').forEach(function(fl){var c=fl.querySelector('input,select,textarea'); c.addEventListener('blur',function(){if(c.value)check(fl)}); c.addEventListener('input',function(){if(fl.classList.contains('bad'))check(fl)})});
   f.addEventListener('submit',function(e){
@@ -38,9 +39,8 @@
     var cb=f.querySelector('.chk input'); if(!cb.checked&&!first)first=cb;
     if(first){first.focus(); if(first===cb)cb.reportValidity(); return}
     var b=f.querySelector('button[type=submit]'), t=b.innerHTML; b.disabled=true; b.textContent=f.dataset.sending; m.className='fmsg';
-    fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}})
-      .then(function(r){if(!r.ok)throw 0; m.textContent=f.dataset.ok; m.className='fmsg ok'; f.reset()})
-      .catch(function(){m.textContent=f.dataset.err; m.className='fmsg err'})
-      .then(function(){b.disabled=false; b.innerHTML=t; m.focus()});
+    // envoi classique (sans AJAX) : FormSubmit affiche son contrôle anti-robot, puis renvoie sur _next
+    addEventListener('pageshow',function(){b.disabled=false; b.innerHTML=t},{once:true});
+    f.submit();
   });
 })();
